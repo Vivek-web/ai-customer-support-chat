@@ -1,0 +1,35 @@
+<div class="chat-container" [class.dark-mode]="isDarkMode">
+    <div class="theme-toggle">
+        <button (click)="toggleTheme()">
+            {{ isDarkMode ? '☀️ Light Mode' : '🌙 Dark Mode' }}
+        </button>
+    </div>
+
+    <div class="messages">
+        <div *ngFor="let msg of chatMessages" class="message" [ngClass]="msg.sender">
+            <div class="text">{{ msg.text }}</div>
+            <div class="time">{{ msg.time }}</div>
+        </div>
+
+        <div *ngIf="isLoading" class="message ai typing">
+            <span>AI is typing</span>
+            <span class="dots">
+                <span>.</span><span>.</span><span>.</span>
+            </span>
+        </div>
+
+    </div>
+
+    <div class="input-area">
+        <input type="text" placeholder="Type your message..." [(ngModel)]="userInput" (keyup.enter)="sendMessage()"
+            [disabled]="isLoading" />
+
+        <button (click)="sendMessage()" [disabled]="isLoading || !userInput.trim()">
+            Send
+        </button>
+        <button class="clear-btn" (click)="clearChat()">
+            Clear Chat
+        </button>
+
+    </div>
+</div>
