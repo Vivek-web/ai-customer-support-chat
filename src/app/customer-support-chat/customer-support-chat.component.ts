@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { AiChatService } from '../services/ai-chat.service';
+import { AiChatService, ChatHistoryMessage } from '../services/ai-chat.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -62,8 +62,20 @@ export class CustomerSupportChatComponent implements OnInit {
     this.isLoading = true;
     this.scrollToBottom();
 
-    // Call AiChatService.sendMessage()
-    this.aiChat.sendMessage(messageToSend).subscribe({
+    // Use earlier turns only; the newest user message is sent separately.
+    const history: ChatHistoryMessage[] = this.chatMessages
+      .slice(0, -1)
+      .filter(message =>
+        (message.sender === 'user' || message.sender === 'ai') &&
+        typeof message.text === 'string' && message.text.trim().length > 0
+      )
+      .slice(-20)
+      .map(message => ({
+        role: message.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: message.text }]
+      }));
+
+    this.aiChat.sendMessage(messageToSend, history).subscribe({
       next: (response) => {
         // On success, add AI response to messages
         this.chatMessages.push({
